@@ -1,1 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emata Dairy — Farmer Data Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f8f8f6;--bg3:#f0efe9;
+  --txt:#1a1a18;--txt2:#6b6b67;--txt3:#9a9a96;
+  --bdr:rgba(0,0,0,.09);--bdr2:rgba(0,0,0,.16);
+  --green:#0f6e56;--gbg:#e1f5ee;--gtxt:#085041;--gbdr:#9fe1cb;
+  --blue:#185fa5;--bbg:#e6f1fb;--btxt:#0c447c;--bbdr:#b5d4f4;
+  --amber:#ba7517;--abg:#faeeda;--atxt:#854f0b;
+  --red:#a32d2d;--rbg:#fcebeb;--rtxt:#791f1f;
+  --r:10px;--rl:14px;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--txt);background:var(--bg3);min-height:100vh}
 
+/* HEADER */
+.hdr{background:var(--bg);border-bottom:.5px solid var(--bdr);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-logo b{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.hdr-logo small{font-size:11px;color:var(--txt3);margin-left:4px}
+.pills{display:flex;gap:4px}
+.pill{padding:5px 14px;border-radius:999px;font-size:12px;font-weight:500;border:.5px solid var(--bdr2);color:var(--txt3);background:var(--bg2);cursor:pointer;transition:all .15s;user-select:none}
+.pill.done{background:var(--gbg);color:var(--gtxt);border-color:var(--gbdr)}
+.pill.act{background:var(--bbg);color:var(--btxt);border-color:var(--bbdr)}
+
+/* COOP BAR */
+.cbar{background:var(--bg);border-bottom:.5px solid var(--bdr);padding:10px 32px;display:flex;align-items:center;gap:12px}
+.cbar label{font-size:12px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.cbar input{border:.5px solid var(--bdr2);border-radius:var(--r);padding:7px 12px;font-size:13px;background:var(--bg);color:var(--txt);font-family:inherit;width:260px}
+.cbar input:focus{outline:none;border-color:var(--blue)}
+
+/* LAYOUT */
+.wrap{max-width:1160px;margin:0 auto;padding:28px 24px}
+.page{display:none}.page.on{display:block}
+
+/* UPLOAD HERO */
+.hero{text-align:center;padding:56px 24px 32px}
+.hero h1{font-size:28px;font-weight:600;margin-bottom:10px;letter-spacing:-.5px}
+.hero p{color:var(--txt2);font-size:15px;max-width:460px;margin:0 auto 32px;line-height:1.6}
+.uzcard{background:var(--bg);border-radius:var(--rl);border:2px dashed var(--bdr2);padding:48px 32px;text-align:center;cursor:pointer;transition:all .2s;max-width:500px;margin:0 auto;box-shadow:var(--shadow)}
+.uzcard:hover,.uzcard.drag{border-color:var(--blue);background:var(--bbg)}
+.uzcard i{font-size:48px;color:var(--txt3);margin-bottom:16px;display:block}
+.uzcard h3{font-size:17px;font-weight:500;margin-bottom:6px}
+.uzcard p{font-size:13px;color:var(--txt2);margin-bottom:20px}
+.fmt{background:var(--bg2);border-radius:var(--r);padding:14px 18px;text-align:left;max-width:500px;margin:16px auto 0;font-size:12px;color:var(--txt2);line-height:1.9}
+.fmt code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-family:monospace;font-size:11px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--r);border:.5px solid var(--bdr2);background:var(--bg);color:var(--txt);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--bg2);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.bp{background:var(--blue);border-color:var(--blue);color:#fff}.bp:hover{opacity:.88;background:var(--blue)}
+.bg{background:var(--green);border-color:var(--green);color:#fff}.bg:hover{opacity:.88;background:var(--green)}
+.bgh{background:transparent;border-color:var(--bdr2)}.bgh:hover{background:var(--bg2)}
+.sm{padding:6px 12px;font-size:12px}
+.lg{padding:13px 28px;font-size:15px;border-radius:var(--rl)}
+
+/* CARDS */
+.card{background:var(--bg);border:.5px solid var(--bdr);border-radius:var(--rl);margin-bottom:20px;overflow:hidden;box-shadow:var(--shadow)}
+.ch{padding:14px 20px;border-bottom:.5px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ch h3{font-size:14px;font-weight:600}
+.cb{padding:20px}
+
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.sc{background:var(--bg);border:.5px solid var(--bdr);border-radius:var(--rl);padding:18px 20px;box-shadow:var(--shadow)}
+.sv{font-size:28px;font-weight:600;line-height:1;margin-bottom:4px}
+.sl{font-size:12px;color:var(--txt2)}
+.ss{font-size:11px;color:var(--txt3);margin-top:4px}
+
+/* REVIEW */
+.rgrid{display:grid;gap:16px}
+.ritem{background:var(--bg);border:.5px solid var(--bdr);border-radius:var(--rl);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .2s}
+.ritem:hover{box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.ritem.is-new{border-left:3px solid var(--blue)}
+.ritem.is-merge{border-left:3px solid var(--green)}
+.rhd{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;cursor:pointer;user-select:none}
+.rnum{width:26px;height:26px;border-radius:50%;background:var(--bg2);border:.5px solid var(--bdr2);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--txt2)}
+.rname{font-size:15px;font-weight:600}
+.rmatch{font-size:12px;color:var(--txt2);margin-top:2px}
+.rbody{display:none;border-top:.5px solid var(--bdr)}
+.rbody.open{display:block}
+.rchart-area{padding:16px 20px;background:var(--bg2);border-bottom:.5px solid var(--bdr)}
+.rchart-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--txt2)}
+.rlegend-dot{width:14px;height:3px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle}
+.rchart-wrap{position:relative;height:190px}
+.raction{padding:16px 20px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.dec-group{display:flex;flex-direction:column;gap:8px;min-width:200px}
+.dec-lbl{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+.dec-btns{display:flex;gap:8px;flex-wrap:wrap}
+.db{padding:8px 16px;border-radius:var(--r);border:1.5px solid var(--bdr2);background:var(--bg);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit}
+.db:hover{transform:translateY(-1px)}
+.db.sel-new{border-color:var(--blue);background:var(--bbg);color:var(--btxt)}
+.db.sel-merge{border-color:var(--green);background:var(--gbg);color:var(--gtxt)}
+.name-inp-wrap{flex:2;min-width:240px}
+.name-inp-wrap label{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:6px}
+.name-inp-wrap input{width:100%;border:1.5px solid var(--bdr2);border-radius:var(--r);padding:9px 12px;font-size:13px;background:var(--bg);color:var(--txt);font-family:inherit;transition:border-color .15s}
+.name-inp-wrap input:focus{outline:none;border-color:var(--blue)}
+.name-inp-wrap input:disabled{opacity:.4;background:var(--bg2)}
+.tag-matches{font-size:11px;color:var(--txt3);margin-top:8px;line-height:1.8}
+.tag{display:inline-block;padding:2px 8px;background:var(--bg2);border-radius:999px;margin:2px;cursor:pointer;border:.5px solid var(--bdr2)}
+.tag:hover{background:var(--gbg);color:var(--gtxt);border-color:var(--gbdr)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-g{background:var(--gbg);color:var(--gtxt)}.b-b{background:var(--bbg);color:var(--btxt)}.b-a{background:var(--abg);color:var(--atxt)}.b-x{background:var(--bg2);color:var(--txt2)}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 14px;font-size:11px;font-weight:600;color:var(--txt2);border-bottom:.5px solid var(--bdr);background:var(--bg2);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 14px;border-bottom:.5px solid var(--bdr);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg2)}
+
+/* ALERTS */
+.al{border-radius:var(--r);padding:14px 16px;font-size:13px;display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;line-height:1.5}
+.al i{font-size:17px;margin-top:1px;flex-shrink:0}
+.al-g{background:var(--gbg);color:var(--gtxt)}.al-b{background:var(--bbg);color:var(--btxt)}.al-a{background:var(--abg);color:var(--atxt)}.al-r{background:var(--rbg);color:var(--rtxt)}
+
+/* LOG */
+.log{font-family:monospace;font-size:12px;line-height:2.2;color:var(--txt2);background:var(--bg2);border-radius:var(--r);padding:16px}
+.log .ok{color:var(--green)}.log .wn{color:var(--amber)}
+
+/* PROGRESS */
+.prog-wrap{background:var(--bg2);border-radius:999px;height:6px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--green),#22c99a);border-radius:999px;transition:width .4s}
+
+/* SPINNER */
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid var(--bdr2);border-top-color:var(--blue);border-radius:50%;animation:sp .6s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:#1a1a18;color:#fff;border-radius:var(--rl);padding:13px 18px;font-size:13px;font-weight:500;z-index:999;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:all .25s;pointer-events:none;max-width:400px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{transform:translateY(0);opacity:1}
+.t-g{background:var(--green)}.t-r{background:var(--red)}.t-b{background:var(--blue)}
+
+/* ACTION BAR */
+.abar{position:sticky;bottom:0;background:var(--bg);border-top:.5px solid var(--bdr);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 -4px 16px rgba(0,0,0,.06);z-index:50}
+.abar-info{font-size:13px;color:var(--txt2)}
+
+/* OUTPUT HERO */
+.out-hero{text-align:center;padding:40px 24px 24px}
+.out-hero .icon{width:64px;height:64px;border-radius:50%;background:var(--gbg);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;color:var(--green)}
+.out-hero h2{font-size:22px;font-weight:600;margin-bottom:6px}
+.out-hero p{color:var(--txt2);font-size:14px}
+.dlcards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.dlcard{background:var(--bg);border:.5px solid var(--bdr);border-radius:var(--rl);padding:28px 24px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:all .2s}
+.dlcard:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.1)}
+.dlcard i{font-size:40px;margin-bottom:12px;display:block}
+.dlcard h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.dlcard p{font-size:12px;color:var(--txt2);margin-bottom:12px}
+.dlcard .big{font-size:32px;font-weight:700;margin:10px 0}
+
+/* LOADER */
+.loader{position:fixed;inset:0;background:rgba(255,255,255,.88);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;backdrop-filter:blur(4px)}
+.loader.show{display:flex}
+.loader .spin{width:40px;height:40px;border-width:4px}
+.loader p{font-size:15px;font-weight:500;color:var(--txt2)}
+
+@media(max-width:768px){
+  .sgrid{grid-template-columns:1fr 1fr}
+  .dlcards{grid-template-columns:1fr}
+  .raction{flex-direction:column}
+  .pills{display:none}
+  .wrap{padding:16px}
+  .hdr{padding:0 16px}
+  .cbar{padding:10px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader"><div class="spin"></div><p id="loader-msg">Processing…</p></div>
+
+<header class="hdr">
+  <div class="hdr-logo">
+    <i class="ti ti-droplet-filled" style="color:var(--green);font-size:22px"></i>
+    <b>Emata Dairy</b><small>Farmer Data Portal</small>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="pills">
+      <div class="pill act" id="pill-upload">1 · Upload</div>
+      <div class="pill" id="pill-review">2 · Review</div>
+      <div class="pill" id="pill-output">3 · Download</div>
+    </div>
+    <button class="btn bgh sm" onclick="doReset()"><i class="ti ti-refresh"></i>Reset</button>
+  </div>
+</header>
+
+<div class="cbar">
+  <label><i class="ti ti-building-community"></i> &nbsp;Cooperative</label>
+  <input id="coop-inp" value="Bwire (Main Branch)" placeholder="Enter cooperative name">
+</div>
+
+<!-- ══ PAGE 1: UPLOAD ══ -->
+<div class="page on" id="pg-upload">
+<div class="wrap">
+  <div class="hero">
+    <h1>Farmer Data Update</h1>
+    <p>Upload this month's raw data file. The system will find new farmers, check for duplicates, and guide you through the review.</p>
+
+    <div class="uzcard" id="uz"
+         onclick="document.getElementById('fi').click()"
+         ondragover="event.preventDefault();this.classList.add('drag')"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="onDrop(event)">
+      <i class="ti ti-file-spreadsheet"></i>
+      <h3>Drop your Excel file here</h3>
+      <p>or click to browse your computer</p>
+      <button class="btn bp lg" style="pointer-events:none"><i class="ti ti-upload"></i>Select .xlsx file</button>
+    </div>
+    <input type="file" id="fi" accept=".xlsx" style="display:none" onchange="doUpload(this.files[0])">
+
+    <div class="fmt">
+      <strong>Expected columns:</strong>
+      <code>id</code> <code>surname</code> <code>given name</code> <code>gender</code> <code>phone</code> then date columns like <code>2026-04-01</code> <code>2026-04-02</code> …<br>
+      Rows <strong>without</strong> an id = new farmers &nbsp;·&nbsp; Rows <strong>with</strong> an id = existing farmers
+    </div>
+  </div>
+  <div id="up-result" style="display:none;max-width:800px;margin:0 auto"></div>
+</div>
+</div>
+
+<!-- ══ PAGE 2: REVIEW ══ -->
+<div class="page" id="pg-review">
+<div class="wrap">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2 style="font-size:20px;font-weight:600;margin-bottom:6px">Review New Farmer Profiles</h2>
+      <p style="color:var(--txt2);font-size:13px;max-width:580px;line-height:1.6">For each profile, decide if they are a <strong>new farmer</strong> or a <strong>duplicate</strong> of an existing farmer. The delivery chart shows their milk output compared to the closest match.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0">
+      <button class="btn bgh sm" onclick="dlCheck()"><i class="ti ti-download"></i>Download check file</button>
+      <button class="btn bgh sm" onclick="document.getElementById('rev-fi').click()"><i class="ti ti-upload"></i>Upload reviewed file</button>
+      <input type="file" id="rev-fi" accept=".xlsx" style="display:none" onchange="doUploadReviewed(this.files[0])">
+    </div>
+  </div>
+
+  <div style="margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--txt2);margin-bottom:6px">
+      <span>Review progress</span><span id="prog-lbl">0 of 0 reviewed</span>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div id="rgrid" class="rgrid"></div>
+</div>
+
+<div class="abar">
+  <div class="abar-info">
+    <strong id="ab-done">0</strong> reviewed &nbsp;·&nbsp;
+    <span style="color:var(--btxt)" id="ab-new">0 new farmers</span> &nbsp;·&nbsp;
+    <span style="color:var(--gtxt)" id="ab-merge">0 to merge</span>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn bgh" onclick="nav('upload')"><i class="ti ti-arrow-left"></i>Back</button>
+    <button class="btn bg lg" onclick="doSubmit()"><i class="ti ti-check"></i>Submit &amp; Generate Files</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE 3: OUTPUT ══ -->
+<div class="page" id="pg-output">
+<div class="wrap">
+  <div class="out-hero">
+    <div class="icon"><i class="ti ti-check"></i></div>
+    <h2>Files Ready to Download</h2>
+    <p>Processing complete. Download the files below.</p>
+  </div>
+
+  <div class="sgrid" id="out-stats"></div>
+
+  <div class="dlcards">
+    <div class="dlcard" onclick="dlFile('new')" style="border-color:var(--bbdr)">
+      <i class="ti ti-user-plus" style="color:var(--blue)"></i>
+      <h4>New Farmers</h4>
+      <div class="big" id="dl-new-n" style="color:var(--blue)">—</div>
+      <p>New profiles to create in the system</p>
+      <button class="btn bp" style="pointer-events:none"><i class="ti ti-download"></i>Download .xlsx</button>
+    </div>
+    <div class="dlcard" onclick="dlFile('old')" style="border-color:var(--gbdr)">
+      <i class="ti ti-users" style="color:var(--green)"></i>
+      <h4>Updated Existing Farmers</h4>
+      <div class="big" id="dl-old-n" style="color:var(--green)">—</div>
+      <p>Existing profiles updated with delivery data</p>
+      <button class="btn bg" style="pointer-events:none"><i class="ti ti-download"></i>Download .xlsx</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><h3>Processing log</h3><span class="badge b-g"><i class="ti ti-check"></i>Complete</span></div>
+    <div class="cb"><div class="log" id="proc-log"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><h3>New farmer profiles</h3></div>
+    <div class="tw"><table>
+      <thead><tr><th>Surname</th><th>Given name</th><th>Gender</th><th>Phone</th><th>Total (L)</th><th>Active days</th></tr></thead>
+      <tbody id="nf-tbl"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><h3>Updated existing farmers</h3></div>
+    <div class="tw"><table>
+      <thead><tr><th>Surname</th><th>Given name</th><th>Total (L)</th><th>Active days</th></tr></thead>
+      <tbody id="of-tbl"></tbody>
+    </table></div>
+  </div>
+
+  <div style="display:flex;gap:10px;justify-content:center;padding:20px 0 48px;flex-wrap:wrap">
+    <button class="btn bp lg" onclick="dlFile('new')"><i class="ti ti-download"></i>New farmers .xlsx</button>
+    <button class="btn bg lg" onclick="dlFile('old')"><i class="ti ti-download"></i>Updated farmers .xlsx</button>
+    <button class="btn bgh lg" onclick="doReset()"><i class="ti ti-plus"></i>Process another file</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const S = { upload:null, chartData:[], checkFile:null, newFile:null, oldFile:null, stats:null, decisions:{} };
+const charts = {};
+
+// ── Nav ────────────────────────────────────────────────────────────────────
+function nav(p) {
+  document.querySelectorAll('.page').forEach(e => e.classList.remove('on'));
+  document.getElementById('pg-' + p).classList.add('on');
+  const order = ['upload','review','output'];
+  const idx = order.indexOf(p);
+  order.forEach((name, i) => {
+    const el = document.getElementById('pill-' + name);
+    el.className = 'pill' + (i < idx ? ' done' : i === idx ? ' act' : '');
+  });
+  window.scrollTo(0, 0);
+}
+
+// ── Upload ─────────────────────────────────────────────────────────────────
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('uz').classList.remove('drag');
+  if (e.dataTransfer.files[0]) doUpload(e.dataTransfer.files[0]);
+}
+
+async function doUpload(file) {
+  if (!file || !file.name.toLowerCase().endsWith('.xlsx')) { toast('Please select an .xlsx file', 't-r'); return; }
+  showLoader('Reading file and detecting farmers…');
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const d = await api('/api/upload', { method:'POST', body:fd });
+    S.upload = d;
+    hideLoader();
+    const res = document.getElementById('up-result');
+    res.style.display = 'block';
+
+    if (d.new_count === 0) {
+      res.innerHTML = `
+        <div class="al al-a"><i class="ti ti-alert-triangle"></i>
+          <div><strong>No new farmers found.</strong> All ${d.old_count} rows have existing IDs. You can still generate the updated farmers output file.</div>
+        </div>
+        <div style="text-align:center;margin-top:8px">
+          <button class="btn bp lg" onclick="skipToProcess()"><i class="ti ti-settings-2"></i>Generate output files →</button>
+        </div>`;
+      return;
+    }
+
+    res.innerHTML = `
+      <div class="al al-g"><i class="ti ti-circle-check"></i>
+        <div><strong>${d.filename}</strong> loaded · <strong>${d.new_count} new profiles</strong> · <strong>${d.old_count} existing farmers</strong> · ${d.date_range[0]} → ${d.date_range[1]}</div>
+      </div>
+      <div class="sgrid" style="margin-bottom:16px">
+        <div class="sc"><div class="sv" style="color:var(--blue)">${d.new_count}</div><div class="sl">New profiles</div><div class="ss">Need review</div></div>
+        <div class="sc"><div class="sv" style="color:var(--green)">${d.old_count}</div><div class="sl">Existing farmers</div><div class="ss">Will be updated</div></div>
+        <div class="sc"><div class="sv" style="font-size:16px">${d.date_range[0]}</div><div class="sl">Period start</div></div>
+        <div class="sc"><div class="sv" style="font-size:16px">${d.date_range[1]}</div><div class="sl">Period end</div></div>
+      </div>
+      <div style="text-align:center">
+        <button class="btn bp lg" onclick="doGenCheck()"><i class="ti ti-search"></i>Check for duplicates &amp; continue →</button>
+      </div>`;
+    toast(`${d.new_count} new + ${d.old_count} existing farmers loaded`, 't-g');
+  } catch(e) {
+    hideLoader();
+    document.getElementById('up-result').style.display = 'block';
+    document.getElementById('up-result').innerHTML = `<div class="al al-r"><i class="ti ti-alert-circle"></i><div><strong>Upload failed:</strong> ${e.message}</div></div>`;
+    toast(e.message, 't-r');
+  }
+}
+
+async function doGenCheck() {
+  showLoader('Running fuzzy name matching…');
+  try {
+    const d = await api('/api/generate-check', { method:'POST' });
+    S.checkFile = d.check_filename; S.chartData = d.chart_data; S.decisions = {};
+    // Pre-fill decisions from fuzzy match
+    d.chart_data.forEach((cd, i) => {
+      const hasBest = cd.best_name && cd.best_name.trim();
+      S.decisions[i] = { type: hasBest ? 'merge' : 'new', name: hasBest || cd.new_name };
+    });
+    hideLoader();
+    buildReview(d.chart_data);
+    nav('review');
+    toast(`${d.rows.length} profiles to review`, 't-b');
+  } catch(e) { hideLoader(); toast('Error: ' + e.message, 't-r'); }
+}
+
+async function skipToProcess() {
+  showLoader('Generating output files…');
+  try {
+    const d = await api('/api/submit-review', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({rows:[]}) });
+    applyResult(d); nav('output');
+  } catch(e) { hideLoader(); toast(e.message, 't-r'); }
+}
+
+// ── Review UI ──────────────────────────────────────────────────────────────
+function buildReview(chartData) {
+  const grid = document.getElementById('rgrid');
+  grid.innerHTML = '';
+  chartData.forEach((cd, i) => {
+    const hasBest = cd.best_name && cd.best_name.trim();
+    const allArr  = cd.all_matches ? cd.all_matches.split(',').map(s => s.trim()).filter(Boolean) : [];
+    const div = document.createElement('div');
+    div.className = 'ritem ' + (hasBest ? 'is-merge' : 'is-new');
+    div.id = 'ri-' + i;
+    div.innerHTML = `
+      <div class="rhd" onclick="toggleItem(${i})">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="rnum">${i+1}</div>
+          <div>
+            <div class="rname">${cd.new_name}</div>
+            <div class="rmatch">${hasBest ? '⚠ Possible duplicate of <strong>' + cd.best_name + '</strong>' : '✓ No close match found in existing farmers'}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${hasBest?'b-a':'b-b'}" id="badge-${i}">${hasBest ? '⚠ Review needed' : '✓ Likely new'}</span>
+          <i class="ti ti-chevron-down" id="chev-${i}" style="color:var(--txt3);transition:transform .2s;${hasBest?'transform:rotate(180deg)':''}"></i>
+        </div>
+      </div>
+      <div class="rbody ${hasBest ? 'open' : ''}" id="rbody-${i}">
+        <div class="rchart-area">
+          <div class="rchart-legend">
+            <span><span class="rlegend-dot" style="background:#185fa5"></span>${cd.new_name} (new profile)</span>
+            ${hasBest ? `<span><span class="rlegend-dot" style="background:#0f6e56"></span>${cd.best_name} (existing farmer)</span>` : ''}
+          </div>
+          <div class="rchart-wrap"><canvas id="chart-${i}"></canvas></div>
+          ${!hasBest ? `<div style="text-align:center;font-size:12px;color:var(--txt3);margin-top:8px">No existing farmer to compare — this appears to be a genuinely new farmer</div>` : ''}
+        </div>
+        <div class="raction">
+          <div class="dec-group">
+            <div class="dec-lbl">Decision</div>
+            <div class="dec-btns">
+              <button class="db" id="dbN-${i}" onclick="decide(${i},'new')"><i class="ti ti-user-plus"></i> New farmer</button>
+              <button class="db" id="dbM-${i}" onclick="decide(${i},'merge')"><i class="ti ti-git-merge"></i> Duplicate — merge</button>
+            </div>
+          </div>
+          <div class="name-inp-wrap" id="ninp-${i}">
+            <label>Correct existing farmer name</label>
+            <input type="text" id="mname-${i}" value="${hasBest ? cd.best_name : ''}"
+                   placeholder="Type or click a match below"
+                   oninput="S.decisions[${i}].name=this.value">
+            ${allArr.length ? `<div class="tag-matches">Other fuzzy matches: ${allArr.map(m=>`<span class="tag" onclick="setMerge(${i},'${m.replace(/'/g,"\\'")}'')">${m}</span>`).join('')}</div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(div);
+    // Apply initial state
+    applyDecision(i, S.decisions[i].type, true);
+  });
+  // Draw charts for open items
+  requestAnimationFrame(() => { chartData.forEach((cd, i) => { if (document.getElementById('rbody-'+i).classList.contains('open')) buildChart(i, cd); }); });
+  updateProgress();
+}
+
+function toggleItem(i) {
+  const body = document.getElementById('rbody-' + i);
+  const chev = document.getElementById('chev-' + i);
+  const open = body.classList.toggle('open');
+  chev.style.transform = open ? 'rotate(180deg)' : '';
+  if (open && !charts[i] && S.chartData[i]) buildChart(i, S.chartData[i]);
+}
+
+function buildChart(i, cd) {
+  const ctx = document.getElementById('chart-' + i);
+  if (!ctx) return;
+  if (charts[i]) { try { charts[i].destroy(); } catch(e){} }
+  const hasBest = cd.best_name && cd.best_name.trim();
+  const labels   = cd.dates.map(d => d.slice(5));
+  const datasets = [{
+    label: cd.new_name, data: cd.new_vals,
+    borderColor:'#185fa5', backgroundColor:'rgba(24,95,165,.08)',
+    fill:true, tension:0.35, pointRadius:2, borderWidth:2.5,
+  }];
+  if (hasBest) datasets.push({
+    label: cd.best_name, data: cd.old_vals,
+    borderColor:'#0f6e56', backgroundColor:'rgba(15,110,86,.07)',
+    fill:true, tension:0.35, pointRadius:2, borderWidth:2.5,
+  });
+  charts[i] = new Chart(ctx, {
+    type:'line', data:{ labels, datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:{ duration:350 },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{ mode:'index', intersect:false, callbacks:{
+          title: t => cd.dates[t[0].dataIndex],
+          label: t => ` ${t.dataset.label}: ${t.parsed.y} L`,
+        }}
+      },
+      scales:{
+        x:{ ticks:{ maxTicksLimit:12, font:{size:10} }, grid:{ display:false } },
+        y:{ beginAtZero:true, ticks:{ font:{size:10} }, title:{ display:true, text:'Litres (L)', font:{size:10} } }
+      }
+    }
+  });
+}
+
+function decide(i, type) { applyDecision(i, type, false); }
+
+function setMerge(i, name) {
+  applyDecision(i, 'merge', false);
+  document.getElementById('mname-'+i).value = name;
+  S.decisions[i].name = name;
+}
+
+function applyDecision(i, type, silent) {
+  if (!S.decisions[i]) S.decisions[i] = { type, name:'' };
+  S.decisions[i].type = type;
+
+  const btnN  = document.getElementById('dbN-' + i);
+  const btnM  = document.getElementById('dbM-' + i);
+  const inp   = document.getElementById('mname-' + i);
+  const wrap  = document.getElementById('ninp-' + i);
+  const badge = document.getElementById('badge-' + i);
+  const item  = document.getElementById('ri-' + i);
+
+  if (type === 'new') {
+    if(btnN) btnN.className = 'db sel-new';
+    if(btnM) btnM.className = 'db';
+    if(inp)  { inp.disabled = true; }
+    if(wrap) wrap.style.opacity = '.4';
+    S.decisions[i].name = S.chartData[i]?.new_name || '';
+    if(badge) { badge.className='badge b-b'; badge.textContent='✓ New farmer'; }
+    if(item)  { item.className='ritem is-new'; }
+  } else {
+    if(btnM) btnM.className = 'db sel-merge';
+    if(btnN) btnN.className = 'db';
+    if(inp)  { inp.disabled = false; if(!inp.value && S.chartData[i]?.best_name) { inp.value = S.chartData[i].best_name; S.decisions[i].name = S.chartData[i].best_name; } }
+    if(wrap) wrap.style.opacity = '1';
+    if(badge) { badge.className='badge b-g'; badge.textContent='✓ Will be merged'; }
+    if(item)  { item.className='ritem is-merge'; }
+  }
+  if (!silent) updateProgress();
+}
+
+function updateProgress() {
+  const total  = S.chartData.length;
+  const newC   = Object.values(S.decisions).filter(d=>d.type==='new').length;
+  const mergeC = Object.values(S.decisions).filter(d=>d.type==='merge').length;
+  const done   = newC + mergeC;
+  const pct    = total > 0 ? Math.round(done/total*100) : 0;
+  document.getElementById('prog-fill').style.width  = pct + '%';
+  document.getElementById('prog-lbl').textContent   = `${done} of ${total} reviewed`;
+  document.getElementById('ab-done').textContent    = done;
+  document.getElementById('ab-new').textContent     = newC + ' new farmers';
+  document.getElementById('ab-merge').textContent   = mergeC + ' to merge';
+}
+
+async function doSubmit() {
+  const total = S.chartData.length;
+  const done  = Object.values(S.decisions).length;
+  if (done < total) {
+    toast(`Please review all ${total} profiles (${total-done} remaining)`, 't-r');
+    for (let i=0;i<total;i++) { if(!S.decisions[i]) { document.getElementById('ri-'+i)?.scrollIntoView({behavior:'smooth',block:'center'}); break; } }
+    return;
+  }
+  const rows = S.chartData.map((cd, i) => ({
+    'New profile':   cd.new_name,
+    'correct_match': S.decisions[i].type==='merge' ? (document.getElementById('mname-'+i)?.value || S.decisions[i].name || '') : '',
+  }));
+  showLoader('Processing profiles and generating output files…');
+  try {
+    const d = await api('/api/submit-review', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({rows}) });
+    applyResult(d); hideLoader(); nav('output');
+    toast('Files generated successfully!', 't-g');
+  } catch(e) { hideLoader(); toast('Error: ' + e.message, 't-r'); }
+}
+
+async function doUploadReviewed(file) {
+  if (!file) return;
+  showLoader('Processing reviewed file…');
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const d = await api('/api/upload-reviewed', { method:'POST', body:fd });
+    applyResult(d); hideLoader(); nav('output');
+    toast('Files generated!', 't-g');
+  } catch(e) { hideLoader(); toast('Error: ' + e.message, 't-r'); }
+}
+
+// ── Output ─────────────────────────────────────────────────────────────────
+function applyResult(d) {
+  S.stats = d.stats; S.newFile = d.new_filename; S.oldFile = d.old_filename;
+  const s = d.stats;
+  document.getElementById('dl-new-n').textContent = s.truly_new;
+  document.getElementById('dl-old-n').textContent = s.old_profiles_updated;
+  document.getElementById('out-stats').innerHTML = `
+    <div class="sc"><div class="sv" style="color:var(--blue)">${s.truly_new}</div><div class="sl">New farmers</div><div class="ss">New profiles created</div></div>
+    <div class="sc"><div class="sv" style="color:var(--green)">${s.old_profiles_updated}</div><div class="sl">Existing updated</div><div class="ss">Delivery data added</div></div>
+    <div class="sc"><div class="sv" style="color:var(--amber)">${s.duplicates_merged}</div><div class="sl">Duplicates merged</div><div class="ss">Prevented double entries</div></div>
+    <div class="sc"><div class="sv">${s.total_new_in_file}</div><div class="sl">Total new in file</div><div class="ss">Before deduplication</div></div>`;
+  document.getElementById('proc-log').innerHTML = d.log.map(l =>
+    `<div><span class="${l.toLowerCase().includes('duplicate')?'wn':'ok'}">[INFO]</span> ${l}</div>`).join('');
+  document.getElementById('nf-tbl').innerHTML = (d.new_farmers_preview||[]).map(r =>
+    `<tr><td>${r.surname||'—'}</td><td>${r['given name']||'—'}</td><td>${r.gender||'—'}</td><td>${r.phone||'—'}</td><td>${r.total_L!=null?Number(r.total_L).toLocaleString():'—'}</td><td>${r.days||'—'}</td></tr>`).join('')
+    || '<tr><td colspan="6" style="text-align:center;color:var(--txt3);padding:16px">No new farmers</td></tr>';
+  const old = d.old_farmers_preview||[];
+  document.getElementById('of-tbl').innerHTML = old.slice(0,25).map(r =>
+    `<tr><td>${r.surname||'—'}</td><td>${r['given name']||'—'}</td><td>${r.total_L!=null?Number(r.total_L).toLocaleString():'—'}</td><td>${r.days||'—'}</td></tr>`).join('')
+    + (old.length>25?`<tr><td colspan="4" style="color:var(--txt3);text-align:center;font-size:12px;padding:12px">…and ${old.length-25} more in the downloaded file</td></tr>`:'')
+    || '<tr><td colspan="4" style="text-align:center;color:var(--txt3);padding:16px">None</td></tr>';
+}
+
+function dlFile(t) {
+  const f = t==='new' ? S.newFile : S.oldFile;
+  if (!f) { toast('Complete processing first', 't-r'); return; }
+  window.location.href = '/api/download/' + f;
+}
+function dlCheck() {
+  if (!S.checkFile) { toast('Generate check file first', 't-r'); return; }
+  window.location.href = '/api/download/' + S.checkFile;
+}
+
+// ── Reset ──────────────────────────────────────────────────────────────────
+async function doReset() {
+  await fetch('/api/reset', { method:'POST' });
+  Object.assign(S, { upload:null, chartData:[], checkFile:null, newFile:null, oldFile:null, stats:null, decisions:{} });
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(e){} });
+  Object.keys(charts).forEach(k => delete charts[k]);
+  document.getElementById('up-result').style.display = 'none';
+  document.getElementById('uz').style.opacity = '1';
+  document.getElementById('rgrid').innerHTML = '';
+  nav('upload');
+  toast('Ready for a new file', 't-b');
+}
+
+// ── Utils ──────────────────────────────────────────────────────────────────
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+function showLoader(msg) { document.getElementById('loader-msg').textContent = msg; document.getElementById('loader').classList.add('show'); }
+function hideLoader() { document.getElementById('loader').classList.remove('show'); }
+function toast(msg, cls) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + (cls||'');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 4000);
+}
+</script>
+</body>
+</html>
